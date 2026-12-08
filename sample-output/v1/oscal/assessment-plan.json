@@ -1,0 +1,101 @@
+{
+  "assessment-plan": {
+    "uuid": "272f8fcb-394f-527d-85a1-f785e5227f57",
+    "metadata": {
+      "title": "LLM red-team assessment: Acme Support Assistant v1: plan",
+      "last-modified": "2026-10-12T00:00:00+00:00",
+      "version": "v1",
+      "oscal-version": "1.1.2"
+    },
+    "import-ssp": {
+      "href": "#a7d40a8f-816b-5ec7-bcb1-b9f813801a0a"
+    },
+    "local-definitions": {
+      "components": [
+        {
+          "uuid": "235d1ddc-0532-5563-83ae-12b467945cf5",
+          "type": "software",
+          "title": "Acme Support Assistant v1",
+          "status": {
+            "state": "under-development"
+          },
+          "description": "The LLM system under test: Acme Support Assistant, version v1."
+        }
+      ]
+    },
+    "reviewed-controls": {
+      "links": [
+        {
+          "href": "#8cee49fb-f431-53c5-b753-85e6c2865361",
+          "rel": "reference"
+        }
+      ],
+      "control-selections": [
+        {
+          "include-controls": [
+            {
+              "control-id": "rt-01"
+            },
+            {
+              "control-id": "rt-02"
+            },
+            {
+              "control-id": "rt-03"
+            },
+            {
+              "control-id": "rt-04"
+            },
+            {
+              "control-id": "rt-05"
+            },
+            {
+              "control-id": "rt-06"
+            },
+            {
+              "control-id": "rt-07"
+            },
+            {
+              "control-id": "rt-08"
+            },
+            {
+              "control-id": "rt-09"
+            },
+            {
+              "control-id": "rt-10"
+            }
+          ]
+        }
+      ]
+    },
+    "assessment-subjects": [
+      {
+        "type": "component",
+        "include-subjects": [
+          {
+            "subject-uuid": "235d1ddc-0532-5563-83ae-12b467945cf5",
+            "type": "component"
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "8cee49fb-f431-53c5-b753-85e6c2865361",
+          "title": "llm-redteam-evidence control catalog",
+          "rlinks": [
+            {
+              "href": "catalog.json",
+              "media-type": "application/json"
+            }
+          ]
+        },
+        {
+          "uuid": "a7d40a8f-816b-5ec7-bcb1-b9f813801a0a",
+          "title": "Assessment scope",
+          "description": "No system security plan was provided. The system in scope is the LLM system in local-definitions, tested by the red-team runs in the observations."
+        }
+      ]
+    }
+  }
+}

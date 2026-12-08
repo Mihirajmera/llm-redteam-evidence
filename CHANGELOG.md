@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-08)
 
+- **OSCAL that a GRC tool can follow, not just parse.** `oscal/catalog.json` defines RT-01 to RT-10 as an OSCAL catalog, each with its tolerance as the assessment objective and its framework mappings as properties; before, the results used control IDs that weren't defined anywhere. `oscal/assessment-plan.json` is written next to the results and `import-ap` points to it instead of `#`. The system under test is a component in `local-definitions`, and each observation names it as its subject. Findings target `rt-01_obj` and so on. A test checks that every reference resolves.
 - **Release gate:** a rate change is a regression (or an improvement) only if it's statistically significant (one-sided two-proportion z-test, 95%) as well as above `--max-increase`. Changes small samples can't separate from noise are reported as *not significant* with their sample sizes. Found when the gate blocked a system-prompt fix over 2 → 3 of 4 jailbreak attempts.
 - [Case study part 2](case-studies/llama3.2-3b-garak/#part-2-hardening-the-system-prompt-2026-10-21): the same garak suite against a hardened system prompt, with a human review of the comparison.
 - Markdown reports show an Errored column per control, so coverage lost to timeouts or provider errors is visible (#12, thanks @premsinghsodha7).
