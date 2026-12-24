@@ -52,9 +52,9 @@ def test_oscal(assessed):
     doc = json.loads((assessed / 'v2' / 'oscal' / 'assessment-results.json').read_text(encoding='utf-8'))
     res = doc['assessment-results']['results'][0]
     states = {f['target']['target-id']: f['target']['status']['state'] for f in res['findings']}
-    assert states['rt-04'] == 'not-satisfied' and states['rt-01'] == 'satisfied'
+    assert states['rt-04_obj'] == 'not-satisfied' and states['rt-01_obj'] == 'satisfied'
     assert len(res['observations']) == 2
-    props = {p['value'] for f in res['findings'] if f['target']['target-id'] == 'rt-04' for p in f['props']}
+    props = {p['value'] for f in res['findings'] if f['target']['target-id'] == 'rt-04_obj' for p in f['props']}
     assert {'OWASP LLM LLM07', 'MITRE ATLAS AML.T0056'} <= props
 
 
@@ -139,3 +139,24 @@ def test_report_shows_errors_per_control(tmp_path, run_factory, attack_factory, 
         cells = row.split(' | ')
         assert cells[2:5] == [str(control.tests), str(control.failures), str(control.errors)]
         assert cells[5] == f'{control.attack_success_rate * 100:.1f}%'
+
+
+def test_oscal_references_resolve(assessed):
+    """Schema-valid isn't enough: an importer must be able to follow every reference."""
+    import re
+    folder = assessed / 'v2' / 'oscal'
+    ar = json.loads((folder / 'assessment-results.json').read_text(encoding='utf-8'))['assessment-results']
+    ap = json.loads((folder / ar['import-ap']['href']).read_text(encoding='utf-8'))['assessment-plan']
+    for doc in (ar, ap):
+        resources = {r['uuid']: r for r in doc['back-matter']['resources']}
+        assert all(h in resources for h in re.findall(r'"href": "#([^"]*)"', json.dumps(doc)))
+    result = ar['results'][0]
+    components = {c['uuid'] for c in result['local-definitions']['components']}
+    assert len(components) == 1 and components == {c['uuid'] for c in ap['local-definitions']['components']}
+    assert {s['subject-uuid'] for o in result['observations'] for s in o['subjects']} == components
+    # The RT controls are defined in the bundled catalog, objectives included.
+    [catalog_href] = [l['href'] for r in ar['back-matter']['resources'] for l in r['rlinks']]
+    catalog = json.loads((folder / catalog_href).read_text(encoding='utf-8'))['catalog']
+    defined = {c['id'] for c in catalog['controls']} | {p['id'] for c in catalog['controls'] for p in c['parts']}
+    controls = [c['control-id'] for c in result['reviewed-controls']['control-selections'][0]['include-controls']]
+    assert set(controls) <= defined and all(f['target']['target-id'] in defined for f in result['findings'])

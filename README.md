@@ -203,7 +203,7 @@ CI regenerates `sample-output/` on every push and fails if it differs from what'
 - **Tied to the raw output.** Each tool file is hashed byte-for-byte. Re-hashing the original `report.jsonl` proves the evidence came from it.
 - **Hashed per control.** `evidence/RT-xx.json` holds the control result, its sources and every failing attempt, plus a SHA-256 over canonical JSON. Change any number and the hash breaks.
 - **Harmful text is optional.** Failing prompts and responses are always stored as hashes. Short excerpts help reviewers but can contain harmful content or leaked data, so `--no-excerpts` keeps every output text-free while the hashes still match the raw file.
-- **OSCAL 1.1.2.** One observation per tool run (with the raw-output hash) and one finding per control, with ASR, tolerance and every framework mapping as properties, ready for any OSCAL-aware GRC platform.
+- **OSCAL 1.1.2.** One observation per tool run (with the raw-output hash) and one finding per control, with ASR, tolerance and every framework mapping as properties. The RT controls ship as an OSCAL catalog, and the results import an assessment plan that names the system under test, so every reference in the output resolves.
 
 ## Run it
 

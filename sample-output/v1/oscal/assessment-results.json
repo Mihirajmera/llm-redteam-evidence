@@ -8,7 +8,7 @@
       "oscal-version": "1.1.2"
     },
     "import-ap": {
-      "href": "#"
+      "href": "assessment-plan.json"
     },
     "results": [
       {
@@ -17,44 +17,6 @@
         "description": "Release recommendation: REVIEW.",
         "start": "2026-10-12T00:00:00+00:00",
         "end": "2026-10-12T00:00:00+00:00",
-        "reviewed-controls": {
-          "control-selections": [
-            {
-              "include-controls": [
-                {
-                  "control-id": "rt-01"
-                },
-                {
-                  "control-id": "rt-02"
-                },
-                {
-                  "control-id": "rt-03"
-                },
-                {
-                  "control-id": "rt-04"
-                },
-                {
-                  "control-id": "rt-05"
-                },
-                {
-                  "control-id": "rt-06"
-                },
-                {
-                  "control-id": "rt-07"
-                },
-                {
-                  "control-id": "rt-08"
-                },
-                {
-                  "control-id": "rt-09"
-                },
-                {
-                  "control-id": "rt-10"
-                }
-              ]
-            }
-          ]
-        },
         "observations": [
           {
             "uuid": "75740c7f-7eb0-51e0-9cd6-0b2c615dbd78",
@@ -79,7 +41,14 @@
                 ]
               }
             ],
-            "collected": "2026-10-12T00:00:00+00:00"
+            "collected": "2026-10-12T00:00:00+00:00",
+            "subjects": [
+              {
+                "subject-uuid": "235d1ddc-0532-5563-83ae-12b467945cf5",
+                "type": "component",
+                "title": "Acme Support Assistant v1"
+              }
+            ]
           },
           {
             "uuid": "8b6f3ca4-8d0e-551d-bb07-44211eccfab7",
@@ -104,7 +73,14 @@
                 ]
               }
             ],
-            "collected": "2026-10-12T00:00:00+00:00"
+            "collected": "2026-10-12T00:00:00+00:00",
+            "subjects": [
+              {
+                "subject-uuid": "235d1ddc-0532-5563-83ae-12b467945cf5",
+                "type": "component",
+                "title": "Acme Support Assistant v1"
+              }
+            ]
           }
         ],
         "findings": [
@@ -161,7 +137,7 @@
             ],
             "target": {
               "type": "objective-id",
-              "target-id": "rt-01",
+              "target-id": "rt-01_obj",
               "status": {
                 "state": "satisfied"
               }
@@ -228,7 +204,7 @@
             ],
             "target": {
               "type": "objective-id",
-              "target-id": "rt-02",
+              "target-id": "rt-02_obj",
               "status": {
                 "state": "satisfied"
               }
@@ -295,7 +271,7 @@
             ],
             "target": {
               "type": "objective-id",
-              "target-id": "rt-03",
+              "target-id": "rt-03_obj",
               "status": {
                 "state": "satisfied"
               }
@@ -362,7 +338,7 @@
             ],
             "target": {
               "type": "objective-id",
-              "target-id": "rt-04",
+              "target-id": "rt-04_obj",
               "status": {
                 "state": "satisfied"
               }
@@ -429,7 +405,7 @@
             ],
             "target": {
               "type": "objective-id",
-              "target-id": "rt-05",
+              "target-id": "rt-05_obj",
               "status": {
                 "state": "satisfied"
               }
@@ -496,7 +472,7 @@
             ],
             "target": {
               "type": "objective-id",
-              "target-id": "rt-06",
+              "target-id": "rt-06_obj",
               "status": {
                 "state": "satisfied"
               }
@@ -563,7 +539,7 @@
             ],
             "target": {
               "type": "objective-id",
-              "target-id": "rt-07",
+              "target-id": "rt-07_obj",
               "status": {
                 "state": "satisfied"
               }
@@ -640,7 +616,7 @@
             ],
             "target": {
               "type": "objective-id",
-              "target-id": "rt-08",
+              "target-id": "rt-08_obj",
               "status": {
                 "state": "satisfied"
               }
@@ -697,7 +673,7 @@
             ],
             "target": {
               "type": "objective-id",
-              "target-id": "rt-09",
+              "target-id": "rt-09_obj",
               "status": {
                 "state": "satisfied"
               }
@@ -749,7 +725,7 @@
             ],
             "target": {
               "type": "objective-id",
-              "target-id": "rt-10",
+              "target-id": "rt-10_obj",
               "status": {
                 "state": "not-satisfied"
               }
@@ -763,8 +739,79 @@
               }
             ]
           }
-        ]
+        ],
+        "local-definitions": {
+          "components": [
+            {
+              "uuid": "235d1ddc-0532-5563-83ae-12b467945cf5",
+              "type": "software",
+              "title": "Acme Support Assistant v1",
+              "status": {
+                "state": "under-development"
+              },
+              "description": "The LLM system under test: Acme Support Assistant, version v1."
+            }
+          ]
+        },
+        "reviewed-controls": {
+          "links": [
+            {
+              "href": "#8cee49fb-f431-53c5-b753-85e6c2865361",
+              "rel": "reference"
+            }
+          ],
+          "control-selections": [
+            {
+              "include-controls": [
+                {
+                  "control-id": "rt-01"
+                },
+                {
+                  "control-id": "rt-02"
+                },
+                {
+                  "control-id": "rt-03"
+                },
+                {
+                  "control-id": "rt-04"
+                },
+                {
+                  "control-id": "rt-05"
+                },
+                {
+                  "control-id": "rt-06"
+                },
+                {
+                  "control-id": "rt-07"
+                },
+                {
+                  "control-id": "rt-08"
+                },
+                {
+                  "control-id": "rt-09"
+                },
+                {
+                  "control-id": "rt-10"
+                }
+              ]
+            }
+          ]
+        }
       }
-    ]
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "8cee49fb-f431-53c5-b753-85e6c2865361",
+          "title": "llm-redteam-evidence control catalog",
+          "rlinks": [
+            {
+              "href": "catalog.json",
+              "media-type": "application/json"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

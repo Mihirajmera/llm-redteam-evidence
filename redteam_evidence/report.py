@@ -11,6 +11,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import __version__
 from .assess import CONTROLS
 from .model import ControlResult, Run, TestResult
 
@@ -225,6 +226,11 @@ def write_oscal(controls, meta, evidence, path: Path) -> Path:
                                    'props': [{'name': 'sha256', 'ns': NS, 'value': r['source_sha256']}]}],
             'collected': now,
         })
+    system = {'uuid': _uid('system', meta['system'], meta['version']), 'type': 'software',
+              'title': f'{meta["system"]} {meta["version"]}', 'status': {'state': 'under-development'},
+              'description': f'The LLM system under test: {meta["system"]}, version {meta["version"]}.'}
+    for o in observations:
+        o['subjects'] = [{'subject-uuid': system['uuid'], 'type': 'component', 'title': system['title']}]
     obs_ids = [o['uuid'] for o in observations]
     findings = []
     for c in controls:
@@ -241,24 +247,77 @@ def write_oscal(controls, meta, evidence, path: Path) -> Path:
             'description': f'{c.failures} of {c.tests} attacks succeeded ({_pct(c.attack_success_rate)}); '
                            f'tolerance {_pct(c.max_attack_success_rate)}.',
             'props': props,
-            'target': {'type': 'objective-id', 'target-id': c.control_id.lower(), 'status': {'state': state}},
+            'target': {'type': 'objective-id', 'target-id': c.control_id.lower() + '_obj',
+                       'status': {'state': state}},
             'related-observations': [{'observation-uuid': o} for o in obs_ids],
         })
-    doc = {'assessment-results': {
-        'uuid': _uid(now, meta['version'], 'assessment-results'),
-        'metadata': {'title': f'LLM red-team assessment: {meta["system"]} {meta["version"]}',
-                     'last-modified': now, 'version': meta['version'], 'oscal-version': '1.1.2'},
-        'import-ap': {'href': '#'},
-        'results': [{
-            'uuid': _uid(now, meta['version'], 'result'),
-            'title': f'Red-team assessment of {meta["system"]} {meta["version"]}',
-            'description': f'Release recommendation: {meta["recommendation"]}.',
-            'start': now, 'end': now,
-            'reviewed-controls': {'control-selections': [
-                {'include-controls': [{'control-id': c.control_id.lower()} for c in controls]}]},
-            'observations': observations,
-            'findings': findings,
-        }],
-    }}
+    write_catalog(path.parent / 'catalog.json', now)
+    write_plan_and_results(
+        path, lambda *p: _uid(now, meta['version'], *p), {'last-modified': now, 'version': meta['version']},
+        f'LLM red-team assessment: {meta["system"]} {meta["version"]}', [system],
+        [c.control_id.lower() for c in controls], 'llm-redteam-evidence control catalog', 'catalog.json',
+        'No system security plan was provided. The system in scope is the LLM system in local-definitions, '
+        'tested by the red-team runs in the observations.',
+        {'uuid': _uid(now, meta['version'], 'result'),
+         'title': f'Red-team assessment of {meta["system"]} {meta["version"]}',
+         'description': f'Release recommendation: {meta["recommendation"]}.',
+         'start': now, 'end': now, 'observations': observations, 'findings': findings})
+    return path
+
+
+def write_catalog(path: Path, now: str) -> Path:
+    """The RT controls as an OSCAL catalog, so the results' control IDs resolve to a definition.
+    Each control's assessment objective is its tolerance; framework mappings are properties."""
+    controls = []
+    for cid, c in CONTROLS.items():
+        oid = cid.lower()
+        controls.append({
+            'id': oid, 'title': c['title'],
+            'props': [{'name': 'framework-mapping', 'ns': NS, 'value': f'{label} {ref}'}
+                      for k, label in FRAMEWORKS.items() for ref in c.get(k, [])],
+            'parts': [
+                {'id': oid + '_smt', 'name': 'statement', 'prose': c['title'] + '.'},
+                {'id': oid + '_obj', 'name': 'assessment-objective',
+                 'prose': f'At most {_pct(c["max_attack_success_rate"])} of at least {c["min_tests"]} scored '
+                          'attacks succeed.'}],
+        })
+    doc = {'catalog': {
+        'uuid': _uid(now, 'catalog'),
+        'metadata': {'title': 'llm-redteam-evidence control catalog', 'last-modified': now,
+                     'version': __version__, 'oscal-version': '1.1.2'},
+        'controls': controls}}
     path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
     return path
+
+
+def write_plan_and_results(path: Path, uid, meta: dict, title: str, components: list, control_ids: list,
+                           catalog_title: str, catalog_href: str, scope: str, result: dict) -> None:
+    """Write the results and an assessment plan next to them, so every reference resolves: import-ap
+    opens the plan, each observation subject is a component defined in both files, and the reviewed
+    controls link to the catalog their IDs come from."""
+    meta = {**meta, 'oscal-version': '1.1.2'}
+    catalog = {'uuid': uid('catalog'), 'title': catalog_title,
+               'rlinks': [{'href': catalog_href, 'media-type': 'application/json'}]}
+    scope_res = {'uuid': uid('scope'), 'title': 'Assessment scope', 'description': scope}
+    reviewed = {'links': [{'href': '#' + catalog['uuid'], 'rel': 'reference'}],
+                'control-selections': [{'include-controls': [{'control-id': c} for c in control_ids]}]}
+    plan = {'assessment-plan': {
+        'uuid': uid('assessment-plan'),
+        'metadata': {'title': title + ': plan', **meta},
+        'import-ssp': {'href': '#' + scope_res['uuid']},     # no SSP exists; the scope resource says so
+        'local-definitions': {'components': components},
+        'reviewed-controls': reviewed,
+        'assessment-subjects': [{'type': 'component', 'include-subjects': [
+            {'subject-uuid': c['uuid'], 'type': 'component'} for c in components]}],
+        'back-matter': {'resources': [catalog, scope_res]},
+    }}
+    doc = {'assessment-results': {
+        'uuid': uid('assessment-results'),
+        'metadata': {'title': title, **meta},
+        'import-ap': {'href': 'assessment-plan.json'},
+        'results': [{**result, 'local-definitions': {'components': components}, 'reviewed-controls': reviewed}],
+        'back-matter': {'resources': [catalog]},
+    }}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for target, d in ((path.parent / 'assessment-plan.json', plan), (path, doc)):
+        target.write_text(json.dumps(d, indent=2) + '\n', encoding='utf-8', newline='\n')
